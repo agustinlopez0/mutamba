@@ -1,0 +1,54 @@
+---
+import Foto from './Foto.astro';
+import { quienesSomos } from '../data/site';
+---
+
+<section class="section somos" id="quienes-somos">
+  <div class="container somos__grid">
+    <div class="somos__texto" data-reveal>
+      <h2 class="section-title">Quiénes somos</h2>
+      {quienesSomos.map((parrafo) => <p>{parrafo}</p>)}
+    </div>
+    <div class="somos__media" data-reveal>
+      <Foto
+        nombre="grupo-batizado-2026"
+        alt="El grupo de Mutamba Rosario con los invitados del batizado 2026, frente al cartel de la escuela"
+        sizes="(max-width: 880px) 100vw, 560px"
+        widths={[480, 800, 1120]}
+        class="somos__img"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .somos__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 6vw, 80px);
+    align-items: center;
+  }
+  .somos__texto {
+    max-width: 62ch;
+  }
+  .somos__texto p {
+    margin-top: 16px;
+    font-size: 1.0625rem;
+    color: var(--ink-2);
+  }
+  .somos__texto .section-title + p {
+    margin-top: 22px;
+  }
+  .somos__media :global(.somos__img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  @media (max-width: 880px) {
+    .somos__grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+  }
+</style>

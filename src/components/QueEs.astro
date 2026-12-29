@@ -1,17 +1,5 @@
 ---
 import Foto from './Foto.astro';
-
-// Primera fila: movimientos. Segunda: música y cultura.
-const glosario = [
-  ['Ginga', 'El movimiento base, un balanceo de un lado al otro desde el que salen los ataques y las esquivas.'],
-  ['Esquiva', 'El movimiento para salir del ataque del otro, agachándose o corriéndose.'],
-  ['Aú', 'Lo que acá llamamos medialuna.'],
-  ['Meia-lua', 'Una patada circular. No confundir con la medialuna, que en capoeira es el aú.'],
-  ['Berimbau', 'Arco de madera con un alambre y una calabaza. Es el instrumento que marca el juego.'],
-  ['Axé', 'Buena energía. Se dice para saludar, para agradecer o para desearle algo bueno a alguien.'],
-  ['Apelido', 'El apodo de capoeira. Javali, Congo y Queixada son apelidos.'],
-  ['Mestre', 'El grado más alto en capoeira.'],
-] as const;
 ---
 
 <section class="section capoeira" id="capoeira">
@@ -20,14 +8,24 @@ const glosario = [
       <div class="capoeira__texto" data-reveal>
         <h2 class="section-title">¿Qué es la capoeira?</h2>
         <p>
-          La capoeira nació en Brasil, entre los africanos esclavizados y sus descendientes. Tiene movimientos de lucha
-          y acrobacias, se practica con música y se juega de a dos, dentro de una ronda que se llama roda.
+          La capoeira es una manifestación cultural afrobrasileña que integra lucha, juego, música, expresión corporal y
+          tradición.
         </p>
         <p>
-          Estuvo prohibida por ley a fines del siglo XIX. En las décadas del 30 y del 40, Mestre Bimba y Mestre
-          Pastinha abrieron academias en Salvador de Bahía y la capoeira empezó a enseñarse abiertamente. Hoy se
-          practica en todo el mundo, y en 2014 la UNESCO declaró la roda de capoeira Patrimonio Cultural Inmaterial de
-          la Humanidad.
+          Surgió en Brasil en el contexto de la esclavitud, a partir de los conocimientos y las expresiones culturales de
+          los pueblos africanos y sus descendientes, y se desarrolló como una forma de resistencia, identidad y expresión.
+        </p>
+        <p>
+          A través del movimiento, dos capoeiristas establecen un diálogo corporal en el que intervienen el ataque, la
+          defensa, la estrategia, la creatividad, la improvisación y la capacidad de interpretar las acciones del otro.
+        </p>
+        <p>
+          La música es parte esencial de la capoeira. Los instrumentos, el canto y el ritmo orientan el desarrollo del
+          juego y mantienen viva su tradición.
+        </p>
+        <p>
+          Hoy, la capoeira se practica en todo el mundo y reúne a personas de diferentes edades, culturas y condiciones
+          físicas.
         </p>
       </div>
       <div class="capoeira__media" data-reveal>
@@ -43,15 +41,29 @@ const glosario = [
 
     <div class="capoeira__fila capoeira__fila--invertida">
       <div class="capoeira__texto" data-reveal>
-        <h3>La roda</h3>
+        <h3>La roda de capoeira</h3>
         <p>
-          Los que no están jugando forman la ronda: tocan los instrumentos (berimbau, pandeiro y atabaque), cantan y
-          hacen palmas. Las canciones son en portugués; uno canta y el resto responde el coro. El berimbau es el
-          instrumento principal, y según el toque el juego es más lento y cerca del piso o más rápido.
+          La roda es el espacio donde se encuentran y se expresan todos los elementos de la capoeira.
         </p>
         <p>
-          En el centro juegan dos capoeiristas: los dos atacan y esquivan, sin buscar pegarse. Por eso en capoeira se
-          habla de jugar (<span lang="pt">jogar</span>).
+          Los capoeiristas se disponen en círculo, formando un espacio colectivo en el que participan a través de los
+          instrumentos, el canto, las palmas y el juego.
+        </p>
+        <p>
+          En su interior, dos capoeiristas desarrollan un diálogo corporal a través de movimientos de ataque, defensa,
+          desplazamientos, fintas y acrobacias. Cada acción genera nuevas posibilidades de respuesta, haciendo que cada
+          juego sea único.
+        </p>
+        <p>
+          El berimbau conduce la roda y, a través de sus diferentes toques, orienta el ritmo, la intención y las
+          características del juego.
+        </p>
+        <p>
+          La roda es también un espacio de encuentro, aprendizaje y transmisión de conocimientos, donde se comparten
+          experiencias y se mantienen vivas las tradiciones de la capoeira.
+        </p>
+        <p>
+          En 2014, la roda de capoeira fue reconocida por la UNESCO como Patrimonio Cultural Inmaterial de la Humanidad.
         </p>
       </div>
       <div class="capoeira__media" data-reveal>
@@ -63,20 +75,6 @@ const glosario = [
           class="capoeira__img capoeira__img--bateria"
         />
       </div>
-    </div>
-
-    <div class="glosario" data-reveal>
-      <h3>Algunas palabras que vas a escuchar</h3>
-      <dl>
-        {
-          glosario.map(([t, d]) => (
-            <div>
-              <dt lang={t === 'Esquiva' ? undefined : 'pt'}>{t}</dt>
-              <dd>{d}</dd>
-            </div>
-          ))
-        }
-      </dl>
     </div>
   </div>
 </section>
@@ -109,8 +107,7 @@ const glosario = [
   .capoeira__texto h3 + p {
     margin-top: 22px;
   }
-  .capoeira__texto h3,
-  .glosario h3 {
+  .capoeira__texto h3 {
     font-size: clamp(1.75rem, 3.2vw, 2.4rem);
   }
   .capoeira__media :global(.capoeira__img) {
@@ -123,37 +120,6 @@ const glosario = [
     aspect-ratio: 3 / 2;
   }
 
-  .glosario {
-    margin-top: clamp(64px, 9vw, 112px);
-  }
-  .glosario dl {
-    margin: 20px 0 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    column-gap: 28px;
-    border-top: 2px solid var(--ink);
-  }
-  .glosario dl > div {
-    padding: 16px 0 18px;
-    border-bottom: 1px solid var(--line);
-  }
-  .glosario dt {
-    font-family: var(--font-display);
-    text-transform: uppercase;
-    font-size: 1.25rem;
-    color: var(--red-deep);
-  }
-  .glosario dd {
-    margin: 2px 0 0;
-    font-size: 0.95rem;
-    color: var(--ink-2);
-  }
-
-  @media (max-width: 1000px) {
-    .glosario dl {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
   @media (max-width: 880px) {
     .capoeira__fila {
       grid-template-columns: 1fr;
@@ -161,11 +127,6 @@ const glosario = [
     }
     .capoeira__fila--invertida .capoeira__media {
       order: 0;
-    }
-  }
-  @media (max-width: 560px) {
-    .glosario dl {
-      grid-template-columns: 1fr;
     }
   }
 </style>

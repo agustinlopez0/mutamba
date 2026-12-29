@@ -3,7 +3,7 @@
 // Se usa cuando cambia una dirección o se agrega una sede.
 //
 // Uso:  node scripts/mapa-sede.mjs <id> <lat> <lon>
-// Ej.:  node scripts/mapa-sede.mjs roca -32.9530591 -60.6471295
+// Ej.:  node scripts/mapa-sede.mjs mendoza -32.9437546 -60.683963
 //
 // Usa sharp, que viene con Astro (es lo mismo que optimiza las fotos de la web).
 // En la web el mapa lleva el crédito «© OpenStreetMap»: lo pide la licencia, no hay que sacarlo.

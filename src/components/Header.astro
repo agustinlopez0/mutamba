@@ -4,11 +4,12 @@ import Icon from './Icon.astro';
 import { waLink } from '../data/site';
 
 const links = [
+  { href: '#quienes-somos', label: 'Quiénes somos' },
   { href: '#clases', label: 'Clases' },
-  { href: '#profes', label: 'Profes' },
+  { href: '#profes', label: 'Equipo' },
   { href: '#capoeira', label: 'La capoeira' },
   { href: '#encuentro', label: 'Batizado' },
-  { href: '#sedes', label: 'Sedes' },
+  { href: '#sedes', label: 'Sede' },
   { href: '#preguntas', label: 'Preguntas' },
 ];
 
@@ -126,7 +127,7 @@ const destino = (ancla: string) => (enInicio ? ancla : `${inicio}${ancla}`);
     display: none;
   }
 
-  @media (max-width: 1040px) {
+  @media (max-width: 1180px) {
     .header__toggle {
       display: grid;
       place-items: center;

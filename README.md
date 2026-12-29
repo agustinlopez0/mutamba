@@ -26,7 +26,8 @@ Todo el contenido vive en **`src/data/site.ts`**:
 | --- | --- |
 | Teléfono / WhatsApp, Instagram | `contacto` |
 | Mensajes pre-cargados de WhatsApp | `mensajesWhatsApp` |
-| Direcciones y lugar de cada sede | `sedes` (`lugar` y `rubro`: dónde se dan las clases, ej. "Forja") |
+| Texto de "Quiénes somos" | `quienesSomos` |
+| Dirección y lugar de la sede | `sedes` (`lugar` y `rubro`: dónde se dan las clases, ej. "EXIMUS") |
 | Clases, horarios, textos y foto de cada clase | `clases` (`horario` es el texto que se ve; el de adultos mayores también aparece en su sección) |
 | Profes | `profes` (fotos en `src/assets/profes/`, cuadradas; la de Vero es provisoria) |
 | Videos de alumnas (adultos mayores) | `videos` |
@@ -53,19 +54,21 @@ se corre el recorte de la miniatura cuando lo importante no está en el centro.
 Van en `src/assets/fotos/` (JPG, idealmente ≤ 2000px de lado). Astro las convierte a AVIF/WebP en varios tamaños al
 hacer build. Se referencian por nombre de archivo sin extensión (ej. `nombre="clase-adultos"`).
 
-### Sedes: foto de la entrada y mapa
+### Sede: foto de la entrada, mapa y salón
 
-Cada sede muestra una foto de la entrada y un mapa, que se buscan por el `id` de la sede (`roca`, `mendoza`):
+Hoy hay una sola sede. Muestra una foto de la entrada y un mapa, que se buscan por el `id` de la sede (`mendoza`):
 
 - Foto: `src/assets/fotos/sede-<id>.jpg` (cuadrada o casi; se recorta al centro).
 - Mapa: `src/assets/mapas/<id>.png`, una imagen fija hecha con OpenStreetMap y centrada en la dirección (por eso el
   pin va en el medio). Al tocarla se abre Google Maps.
+- Fotos del salón: `src/assets/fotos/salon-*.jpg`. La lista está en `src/components/Sedes.astro`: la primera es
+  apaisada (4:3) y las otras dos, verticales (4:5).
 
 Si cambia una dirección o se agrega una sede, hay que volver a generar el mapa:
 
 ```bash
 node scripts/mapa-sede.mjs <id> <lat> <lon>
-# ej.: node scripts/mapa-sede.mjs roca -32.9530591 -60.6471295
+# ej.: node scripts/mapa-sede.mjs mendoza -32.9437546 -60.683963
 ```
 
 Las coordenadas se sacan de Google Maps: clic derecho sobre el lugar y clic en la primera línea del menú, que las
@@ -87,7 +90,7 @@ para el ícono del iPhone. Si se cambia el SVG, hay que regenerar los otros dos.
 ### SEO y vista previa al compartir
 
 - `/sitemap.xml` y `/robots.txt` se generan solos con la URL del sitio (`SITE_URL` o el dominio de producción de Vercel).
-- Los datos estructurados para Google están en `src/layouts/Base.astro`: la escuela, las dos sedes y las preguntas
+- Los datos estructurados para Google están en `src/layouts/Base.astro`: la escuela, la sede y las preguntas
   frecuentes. Con `encuentro.estado = 'proximo'` también se publica el evento.
 - La imagen que aparece al compartir el link es `src/assets/og/og-mutamba.jpg` (1200×630). WhatsApp y Facebook guardan
   la vista previa un tiempo; para forzar que tomen una nueva: https://developers.facebook.com/tools/debug/

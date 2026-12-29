@@ -13,14 +13,21 @@ const mapas = import.meta.glob<{ default: ImageMetadata }>('../assets/mapas/*.pn
 
 const lista = (Object.keys(sedes) as SedeId[]).map((id) => ({
   ...sedes[id],
-  grupos: clases.filter((c) => c.sede === id).map((c) => c.titulo),
+  grupos: clases.filter((c) => c.sede === id).map((c) => c.grupo),
   mapa: mapas[`../assets/mapas/${id}.png`]?.default,
 }));
+
+// Fotos del salón: la primera es apaisada (4:3) y las otras dos, verticales (4:5).
+const salon = [
+  { nombre: 'salon-clase', alt: 'Una clase en el salón: el grupo entrena sobre el piso de goma, frente al cartel de Mutamba' },
+  { nombre: 'salon-tatami', alt: 'El salón vacío visto desde arriba, con el piso de goma y el cartel de Mutamba en la pared' },
+  { nombre: 'salon-entrada', alt: 'El salón visto desde la zona de mesas, con el cartel de Mutamba a la izquierda' },
+];
 ---
 
 <section class="section sedes" id="sedes">
   <div class="container">
-    <h2 class="section-title" data-reveal>Sedes</h2>
+    <h2 class="section-title" data-reveal>Sede</h2>
 
     <div class="sedes__lista">
       {
@@ -68,6 +75,25 @@ const lista = (Object.keys(sedes) as SedeId[]).map((id) => ({
           </article>
         ))
       }
+    </div>
+
+    <div class="salon" data-reveal>
+      <h3>El salón</h3>
+      <ul class="salon__fotos">
+        {
+          salon.map((f, i) => (
+            <li>
+              <Foto
+                nombre={f.nombre}
+                alt={f.alt}
+                sizes={i === 0 ? '(max-width: 700px) 100vw, 510px' : '(max-width: 700px) 50vw, 310px'}
+                widths={i === 0 ? [480, 760, 1100, 1500] : [320, 480, 640, 960]}
+                class="salon__img"
+              />
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
 </section>
@@ -199,6 +225,40 @@ const lista = (Object.keys(sedes) as SedeId[]).map((id) => ({
     text-decoration: underline;
   }
 
+  /* El salón: una foto apaisada y dos verticales, las tres del mismo alto (4:3, 4:5 y 4:5). */
+  .salon {
+    margin-top: clamp(40px, 5vw, 56px);
+  }
+  .salon h3 {
+    font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  }
+  .salon__fotos {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1.3333fr 0.8fr 0.8fr;
+    gap: 12px;
+  }
+  .salon__fotos li {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #e4dccf;
+  }
+  .salon__fotos li:first-child {
+    aspect-ratio: 4 / 3;
+  }
+  .salon__fotos :global(picture) {
+    display: block;
+    height: 100%;
+  }
+  .salon__fotos :global(.salon__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   /* tablet: los datos arriba y las dos imágenes abajo, una al lado de la otra */
   @media (max-width: 1000px) {
     .sede {
@@ -226,6 +286,14 @@ const lista = (Object.keys(sedes) as SedeId[]).map((id) => ({
     .sede__media > * {
       flex: 0 0 85%;
       scroll-snap-align: start;
+    }
+    /* el salón: la apaisada a todo el ancho y las verticales abajo, de a dos */
+    .salon__fotos {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .salon__fotos li:first-child {
+      grid-column: 1 / -1;
     }
   }
 </style>

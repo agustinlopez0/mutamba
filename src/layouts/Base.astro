@@ -28,7 +28,7 @@ const ogAlt = 'Capoeira en Rosario: clases de Mutamba Capoeira Rosario para chic
 const escuelaId = `${canonical.href}#escuela`;
 const telefono = `+${contacto.whatsapp}`;
 const publico: Record<string, string> = {
-  adultos: 'adultos',
+  adultos: 'jóvenes y adultos',
   infantil: 'chicos de 8 a 14 años',
   mayores: 'adultos mayores',
 };
@@ -40,7 +40,7 @@ const lugares = Object.values(sedes).map((sede) => ({
   description: `Clases de capoeira para ${clases
     .filter((c) => c.sede === sede.id)
     .map((c) => publico[c.id])
-    .join(' y ')}.`,
+    .join(', ')}.`,
   url: canonical.href,
   telephone: telefono,
   image: ogUrl,
@@ -60,7 +60,7 @@ const escuela = {
   '@id': escuelaId,
   name: 'Mutamba Capoeira Rosario',
   alternateName: ['Capoeira Mutamba Rosario', 'Mutamba Rosario'],
-  description: 'Escuela de capoeira en Rosario. Clases para chicos de 8 a 14 años, adultos y adultos mayores.',
+  description: 'Escuela de capoeira en Rosario. Clases para chicos de 8 a 14 años, jóvenes, adultos y adultos mayores.',
   sport: 'Capoeira',
   url: canonical.href,
   logo: absoluta('/logo-mutamba.png'),

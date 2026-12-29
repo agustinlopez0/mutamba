@@ -16,19 +16,25 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
               <Foto
                 nombre={c.foto}
                 alt={c.fotoAlt}
-                sizes="(max-width: 720px) 100vw, 380px"
+                sizes="(max-width: 720px) 100vw, 440px"
                 widths={[480, 760, 960]}
                 class={`clase__img clase__img--${c.id}`}
               />
             </div>
             <div class="clase__texto">
               <h3>{c.titulo}</h3>
+              {'edad' in c && <p class="clase__edad">{c.edad}</p>}
               <p class="clase__horario">{sinCortes(c.horario)}</p>
               <a class="clase__sede" href={mapsLink(c.sede)} target="_blank" rel="noopener">
                 <Icon name="pin" />
                 {sedes[c.sede].direccion}
               </a>
-              <p class="clase__desc">{c.descripcion}</p>
+              <div class="clase__desc">
+                <p class="clase__bajada">{c.bajada}</p>
+                {c.descripcion.map((parrafo) => (
+                  <p>{parrafo}</p>
+                ))}
+              </div>
               <a class="clase__wa" href={waLink(c.whatsapp)} target="_blank" rel="noopener">
                 <Icon name="whatsapp" />
                 Consultar por WhatsApp
@@ -53,9 +59,9 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
   }
   .clase {
     display: grid;
-    grid-template-columns: clamp(220px, 34%, 380px) minmax(0, 1fr);
+    grid-template-columns: clamp(220px, 39%, 440px) minmax(0, 1fr);
     gap: clamp(24px, 4.5vw, 64px);
-    align-items: center;
+    align-items: start;
     padding-block: clamp(28px, 4vw, 44px);
     border-bottom: 1px solid var(--line);
   }
@@ -64,7 +70,7 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
   }
   .clase__foto :global(.clase__img) {
     width: 100%;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: var(--radius-lg);
   }
@@ -77,6 +83,13 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
     font-size: 1.15rem;
     font-weight: 700;
     line-height: 1.4;
+  }
+  .clase__edad {
+    margin-top: 10px;
+    color: var(--ink-2);
+  }
+  .clase__edad + .clase__horario {
+    margin-top: 2px;
   }
   .clase__sede {
     display: inline-flex;
@@ -107,6 +120,13 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
     margin-top: 16px;
     max-width: 56ch;
     color: var(--ink-2);
+  }
+  .clase__desc p + p {
+    margin-top: 10px;
+  }
+  .clase__bajada {
+    font-weight: 600;
+    color: var(--ink);
   }
   .clase__wa {
     display: inline-flex;

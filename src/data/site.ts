@@ -3,9 +3,9 @@
 // ─────────────────────────────────────────────────────────────
 
 export const contacto = {
-  // (0341) 15 570-8406 → formato internacional para WhatsApp
-  whatsapp: '5493415708406',
-  telefonoVisible: '+54 9 341 570-8406',
+  // (0341) 15 329-7071 → formato internacional para WhatsApp
+  whatsapp: '5493413297071',
+  telefonoVisible: '+54 9 341 329-7071',
   instagram: 'mutambacapoeirarosario',
   instagramGrupo: 'capoeira_mutamba',
   webGrupo: 'https://www.capoeiramutamba.com/',
@@ -14,7 +14,7 @@ export const contacto = {
 // Mensaje que aparece escrito al abrir WhatsApp desde cada botón.
 export const mensajesWhatsApp = {
   general: 'Hola, quería consultar por las clases de capoeira.',
-  adultos: 'Hola, quería consultar por las clases de capoeira para adultos.',
+  adultos: 'Hola, quería consultar por las clases de capoeira para jóvenes y adultos.',
   infantil: 'Hola, quería consultar por las clases de capoeira para chicos.',
   mayores: 'Hola, quería consultar por las clases de capoeira para adultos mayores.',
 } as const;
@@ -26,17 +26,18 @@ export const waLink = (key: MensajeKey = 'general') =>
 
 export const igLink = (user = contacto.instagram) => `https://www.instagram.com/${user}/`;
 
+// Texto de "Quiénes somos", un elemento por párrafo.
+export const quienesSomos = [
+  'Mutamba Rosario es una escuela de capoeira para todas las edades. Tenemos un grupo infantil, uno de jóvenes y adultos y otro de adultos mayores.',
+  'La escuela está a cargo de Profesor Nico, que en 2026 cumplió 20 años compartiendo capoeira, y forma parte de Capoeira Mutamba, el grupo que fundó Mestre Javali.',
+  'En las clases entrenamos los movimientos y también aprendemos a tocar los instrumentos y a cantar. Una vez por año hacemos nuestro batizado y troca de cordas, un encuentro con talleres, rodas abiertas e invitados de otros grupos.',
+] as const;
+
 // `lugar` y `rubro`: dónde se dan las clases, para que la gente reconozca la entrada.
 export const sedes = {
-  roca: {
-    id: 'roca',
-    direccion: 'Pte. Roca 1436',
-    lugar: 'Forja',
-    rubro: 'deportes de combate',
-  },
   mendoza: {
     id: 'mendoza',
-    direccion: 'Mendoza 5395',
+    direccion: 'Mendoza 4357',
     lugar: 'EXIMUS',
     rubro: 'centro de entrenamiento y salud',
   },
@@ -51,33 +52,52 @@ export const mapsLink = (sede: SedeId) =>
 
 // `horario` es el texto que se ve en la tarjeta de cada clase. El de adultos mayores también aparece en su
 // sección ("Entrenan los martes y jueves…"), así que conviene que empiece por los días.
+// `grupo` es el nombre corto (se usa en la sede). `bajada` es la primera frase, destacada; `descripcion`, un
+// texto por párrafo. `edad` es opcional y va arriba del horario.
 export const clases = [
   {
     id: 'adultos',
-    titulo: 'Adultos',
-    descripcion:
-      'Entrenamos ginga, patadas, esquivas y acrobacias, paso a paso. También aprendemos a tocar el berimbau y el pandeiro, y a cantar. Se puede empezar sin experiencia.',
+    grupo: 'Jóvenes y adultos',
+    titulo: 'Capoeira para jóvenes y adultos',
+    bajada: 'Una forma diferente de entrenar tu cuerpo, desafiar tus capacidades y aprender algo nuevo.',
+    descripcion: [
+      'A través de la capoeira desarrollamos fuerza, movilidad, coordinación, equilibrio y resistencia, mientras aprendemos movimientos de ataque, defensa, desplazamientos y acrobacias.',
+      'La música, el canto, los instrumentos y el juego con otros compañeros forman parte de nuestro aprendizaje.',
+      'Podés comenzar sin experiencia previa, independientemente de tu condición física. Cada alumno avanza a su propio ritmo.',
+    ],
     horario: 'Lunes, miércoles y viernes, de 20 a 21 hs',
-    sede: 'roca' as SedeId,
+    sede: 'mendoza' as SedeId,
     foto: 'clase-adultos',
     fotoAlt: 'Dos capoeiristas jugando en la roda mientras el grupo toca y canta alrededor',
     whatsapp: 'adultos' as MensajeKey,
   },
   {
     id: 'infantil',
-    titulo: 'Infantil',
-    descripcion: 'Para chicos de 8 a 14 años. Aprenden capoeira jugando: movimientos, acrobacias, música y canto.',
+    grupo: 'Infantil',
+    titulo: 'Capoeira infantil',
+    edad: 'De 8 a 14 años',
+    bajada: 'Un espacio donde los chicos aprenden, se mueven, juegan y comparten.',
+    descripcion: [
+      'A través de actividades lúdicas, movimientos, acrobacias y música, trabajamos el desarrollo de sus habilidades motrices, la coordinación, el equilibrio, la creatividad y la confianza en sí mismos.',
+      'También promovemos el respeto, el compañerismo, la autonomía y el aprendizaje en grupo.',
+      'Cada clase es una oportunidad para descubrir nuevas posibilidades de movimiento y divertirse mientras aprenden.',
+    ],
     horario: 'Viernes de 20 a 21 hs y sábados de 10 a 11 hs',
-    sede: 'roca' as SedeId,
+    sede: 'mendoza' as SedeId,
     foto: 'clase-infantil',
     fotoAlt: 'Dos alumnos del grupo infantil juegan en la roda mientras sus compañeros hacen palmas',
     whatsapp: 'infantil' as MensajeKey,
   },
   {
     id: 'mayores',
-    titulo: 'Adultos mayores',
-    descripcion:
-      'Capoeira adaptada. Trabajamos movilidad, equilibrio y coordinación, y también tocamos instrumentos y cantamos.',
+    grupo: 'Adultos mayores',
+    titulo: 'Capoeira para adultos mayores',
+    bajada: 'Siempre podemos aprender algo nuevo.',
+    descripcion: [
+      'Nuestra propuesta está adaptada a las posibilidades y necesidades de cada persona. A través de la capoeira trabajamos la movilidad, el equilibrio, la coordinación, la fuerza y la memoria, respetando los tiempos individuales.',
+      'También aprendemos a tocar instrumentos, cantar y jugar capoeira, compartiendo un espacio de encuentro y aprendizaje.',
+      'No necesitás experiencia previa para comenzar.',
+    ],
     horario: 'Martes y jueves de 11 a 12 hs',
     sede: 'mendoza' as SedeId,
     foto: 'clase-adultos-mayores',

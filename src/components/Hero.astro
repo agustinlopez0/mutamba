@@ -1,7 +1,7 @@
 ---
 import Foto from './Foto.astro';
 import Icon from './Icon.astro';
-import { sedes, waLink } from '../data/site';
+import { waLink } from '../data/site';
 ---
 
 <section class="hero" id="top">
@@ -17,17 +17,21 @@ import { sedes, waLink } from '../data/site';
 
   <div class="container hero__content" id="contenido">
     <h1 class="hero__title">Capoeira en Rosario</h1>
-    <p class="hero__lead">
-      Clases para chicos, adultos y adultos mayores, en dos sedes: {sedes.roca.direccion} y {sedes.mendoza.direccion}.
-      Si nunca hiciste capoeira, vení a probar: la primera clase es gratis.
-    </p>
+    <div class="hero__lead">
+      <p class="hero__bajada">Descubrí una forma diferente de entrenar, aprender y compartir.</p>
+      <p>
+        Movimiento, lucha, música y cultura en una misma experiencia. En Mutamba tenemos clases para chicos, jóvenes,
+        adultos y adultos mayores.
+      </p>
+      <p class="hero__gratis">Tu primera clase es gratis.</p>
+    </div>
     <div class="hero__actions">
       <a class="btn btn--wa" href={waLink('general')} target="_blank" rel="noopener">
         <Icon name="whatsapp" />
-        Escribinos por WhatsApp
+        Quiero probar una clase
       </a>
       <a class="btn btn--ghost" href="#clases">
-        Ver horarios
+        Conocer las clases
         <Icon name="arrow" />
       </a>
     </div>
@@ -80,6 +84,19 @@ import { sedes, waLink } from '../data/site';
     max-width: 44ch;
     font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
     color: rgb(255 255 255 / 0.9);
+  }
+  .hero__lead p + p {
+    margin-top: 12px;
+  }
+  .hero__bajada {
+    font-size: 1.15em;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #fff;
+  }
+  .hero__gratis {
+    font-weight: 700;
+    color: #fff;
   }
   .hero__actions {
     display: flex;

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import QuienesSomos from '../components/QuienesSomos.astro';
 import QueEs from '../components/QueEs.astro';
 import Clases from '../components/Clases.astro';
 import Historias from '../components/Historias.astro';
@@ -12,9 +13,9 @@ import Faq from '../components/Faq.astro';
 import CtaFinal from '../components/CtaFinal.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
+import { sedes } from '../data/site';
 
-const resumen =
-  'Clases de capoeira en Rosario para chicos de 8 a 14 años, adultos y adultos mayores, en Pte. Roca 1436 y Mendoza 5395.';
+const resumen = `Clases de capoeira en Rosario para chicos de 8 a 14 años, jóvenes, adultos y adultos mayores, en ${sedes.mendoza.direccion}.`;
 ---
 
 <Base
@@ -25,6 +26,7 @@ const resumen =
   <Header />
   <main>
     <Hero />
+    <QuienesSomos />
     <Clases />
     <Profes />
     <QueEs />
