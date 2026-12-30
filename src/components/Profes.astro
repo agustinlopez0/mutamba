@@ -107,6 +107,7 @@ const inicial = (n: string) => n.split(' ').slice(-1)[0].slice(0, 1);
     font-size: 0.975rem;
   }
   .profe a {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -116,6 +117,12 @@ const inicial = (n: string) => n.split(' ').slice(-1)[0].slice(0, 1);
     font-size: 0.9rem;
     text-decoration: none;
     color: var(--red-deep);
+  }
+  /* área de toque más alta en el celular, sin cambiar el diseño */
+  .profe a::before {
+    content: '';
+    position: absolute;
+    inset: -7px -4px;
   }
   .profe a:hover {
     text-decoration: underline;

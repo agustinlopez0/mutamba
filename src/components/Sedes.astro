@@ -2,8 +2,9 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Foto from './Foto.astro';
+import FotoAmpliable from './FotoAmpliable.astro';
 import Icon from './Icon.astro';
-import { clases, sedes, mapsLink } from '../data/site';
+import { clases, sedes, sinCortes, mapsLink } from '../data/site';
 import type { SedeId } from '../data/site';
 
 // Por sede: la foto de la entrada (src/assets/fotos/sede-<id>.jpg) y un mapa (src/assets/mapas/<id>.png),
@@ -13,7 +14,7 @@ const mapas = import.meta.glob<{ default: ImageMetadata }>('../assets/mapas/*.pn
 
 const lista = (Object.keys(sedes) as SedeId[]).map((id) => ({
   ...sedes[id],
-  grupos: clases.filter((c) => c.sede === id).map((c) => c.grupo),
+  clases: clases.filter((c) => c.sede === id).map((c) => ({ grupo: c.grupo, horario: c.horario })),
   mapa: mapas[`../assets/mapas/${id}.png`]?.default,
 }));
 
@@ -38,8 +39,15 @@ const salon = [
               <p class="sede__lugar">
                 En <strong>{s.lugar}</strong>, {s.rubro}
               </p>
-              <p class="sede__grupos">{s.grupos.join(' · ')}</p>
-              <a class="sede__link" href={mapsLink(s.id)} target="_blank" rel="noopener">
+              <dl class="sede__horarios">
+                {s.clases.map((c) => (
+                  <div>
+                    <dt>{c.grupo}</dt>
+                    <dd>{sinCortes(c.horario)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a class="btn sede__link" href={mapsLink(s.id)} target="_blank" rel="noopener">
                 Cómo llegar
                 <Icon name="arrow" />
               </a>
@@ -79,16 +87,15 @@ const salon = [
 
     <div class="salon" data-reveal>
       <h3>El salón</h3>
-      <ul class="salon__fotos">
+      <ul class="salon__fotos" aria-label="Fotos del salón" data-galeria>
         {
           salon.map((f, i) => (
             <li>
-              <Foto
+              <FotoAmpliable
                 nombre={f.nombre}
                 alt={f.alt}
                 sizes={i === 0 ? '(max-width: 700px) 100vw, 510px' : '(max-width: 700px) 50vw, 310px'}
                 widths={i === 0 ? [480, 760, 1100, 1500] : [320, 480, 640, 960]}
-                class="salon__img"
               />
             </li>
           ))
@@ -121,28 +128,25 @@ const salon = [
   .sede__lugar {
     margin-top: 10px;
   }
-  .sede__grupos {
-    margin-top: 2px;
+  .sede__horarios {
+    margin: 18px 0 0;
+    display: grid;
+    gap: 12px;
+  }
+  .sede__horarios dt {
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .sede__horarios dd {
+    margin: 0;
+    line-height: 1.4;
     color: var(--ink-2);
   }
   .sede__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 14px;
-    padding-block: 8px;
-    font-weight: 700;
-    color: var(--red-deep);
-    text-decoration: none;
+    margin-top: 24px;
   }
   .sede__link :global(svg) {
-    width: 18px;
-    height: 18px;
     transition: transform 0.25s var(--ease-out);
-  }
-  .sede__link:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
   .sede__link:hover :global(svg) {
     transform: translateX(3px);
@@ -243,20 +247,10 @@ const salon = [
   .salon__fotos li {
     aspect-ratio: 4 / 5;
     border-radius: var(--radius-lg);
-    overflow: hidden;
     background: #e4dccf;
   }
   .salon__fotos li:first-child {
     aspect-ratio: 4 / 3;
-  }
-  .salon__fotos :global(picture) {
-    display: block;
-    height: 100%;
-  }
-  .salon__fotos :global(.salon__img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   /* tablet: los datos arriba y las dos imágenes abajo, una al lado de la otra */

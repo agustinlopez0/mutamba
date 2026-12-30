@@ -1,0 +1,416 @@
+---
+// Visor de fotos a pantalla completa. Va una sola vez en la página y sirve para todas las galerías: cada
+// contenedor con `data-galeria` es una, con sus fotos puestas con FotoAmpliable.astro.
+import Icon from './Icon.astro';
+---
+
+<dialog class="visor" data-visor aria-label="Fotos">
+  <div class="visor__fondo" data-fondo></div>
+  <div class="visor__escena" data-escena>
+    <img alt="" data-visor-img draggable="false" />
+  </div>
+  <p class="visor__contador visor__ctrl" data-contador aria-live="polite"></p>
+  <button type="button" class="visor__close visor__ctrl" data-close aria-label="Cerrar">
+    <Icon name="close" />
+  </button>
+  <button type="button" class="visor__nav visor__nav--prev visor__ctrl" data-prev aria-label="Foto anterior">
+    <Icon name="arrow" />
+  </button>
+  <button type="button" class="visor__nav visor__nav--next visor__ctrl" data-next aria-label="Foto siguiente">
+    <Icon name="arrow" />
+  </button>
+</dialog>
+
+<style>
+  :global(html:has(.visor[open])) {
+    overflow: hidden;
+    background: #0a0808; /* el lugar que deja la barra de scroll, para que no quede una franja clara */
+  }
+  .visor {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    overflow: hidden;
+  }
+  .visor[open] {
+    display: block;
+  }
+  .visor::backdrop {
+    background: transparent;
+  }
+  .visor__fondo {
+    position: absolute;
+    inset: 0;
+    background: rgb(10 8 8 / 0.97);
+  }
+  .visor__escena {
+    position: absolute;
+    inset: 72px 84px;
+    display: grid;
+    place-items: center;
+    touch-action: pinch-zoom;
+  }
+  .visor__escena img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-lg);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .visor__contador {
+    position: absolute;
+    top: 26px;
+    left: 24px;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    color: rgb(255 255 255 / 0.75);
+  }
+  .visor__close,
+  .visor__nav {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      scale 0.2s ease;
+  }
+  .visor__close:hover,
+  .visor__nav:hover {
+    background: rgb(255 255 255 / 0.24);
+  }
+  .visor__close:active,
+  .visor__nav:active {
+    scale: 0.92;
+  }
+  .visor__close :global(svg),
+  .visor__nav :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .visor__close {
+    top: 14px;
+    right: 14px;
+  }
+  .visor__nav {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .visor__nav--prev {
+    left: 18px;
+    rotate: 180deg;
+  }
+  .visor__nav--next {
+    right: 18px;
+  }
+
+  @media (max-width: 700px) {
+    .visor__escena {
+      inset: 68px 0 96px;
+    }
+    .visor__escena img {
+      border-radius: 0;
+    }
+    .visor__nav {
+      top: auto;
+      bottom: 24px;
+      translate: none;
+    }
+    .visor__nav--prev {
+      left: calc(50% - 64px);
+    }
+    .visor__nav--next {
+      right: calc(50% - 64px);
+    }
+  }
+</style>
+
+<script>
+  // Visor de fotos: la foto crece desde su miniatura y vuelve a ella al cerrar; entre fotos se desliza.
+  // En pantallas táctiles: deslizar de costado cambia de foto, deslizar hacia abajo cierra.
+  const visor = document.querySelector<HTMLDialogElement>('[data-visor]')!;
+  const img = visor.querySelector<HTMLImageElement>('[data-visor-img]')!;
+  const escena = visor.querySelector<HTMLElement>('[data-escena]')!;
+  const fondo = visor.querySelector<HTMLElement>('[data-fondo]')!;
+  const contador = visor.querySelector<HTMLElement>('[data-contador]')!;
+  const controles = [...visor.querySelectorAll<HTMLElement>('.visor__ctrl')];
+  const reducir = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const SUAVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+  // La galería abierta y sus fotos: cambian según qué foto se tocó.
+  let galeria: HTMLElement;
+  let botones: HTMLAnchorElement[] = [];
+  let actual = 0;
+  let gen = 0; // cambia con cada apertura/cierre: corta animaciones que quedaron colgadas
+  let ocupado = false;
+  let arrastre = false; // el click que sigue a un gesto no tiene que cerrar el visor
+
+  const indice = (i: number) => (i + botones.length) % botones.length;
+  const absoluta = (src: string) => new URL(src, location.href).href;
+
+  // La foto ocupa el mayor tamaño posible dentro de la escena, sin importar qué versión esté cargada.
+  function ajustar() {
+    const b = botones[actual];
+    const w = Number(b.dataset.w);
+    const h = Number(b.dataset.h);
+    const caja = escena.getBoundingClientRect();
+    const s = Math.min(caja.width / w, caja.height / h);
+    img.style.width = `${Math.round(w * s)}px`;
+    img.style.height = `${Math.round(h * s)}px`;
+  }
+
+  // Muestra primero la miniatura (ya está cargada) y la cambia por la grande cuando termina de bajar.
+  async function poner(i: number) {
+    actual = indice(i);
+    const b = botones[actual];
+    const chica = b.querySelector('img')!;
+    const grande = absoluta(b.dataset.full!);
+    img.src = chica.complete && chica.currentSrc ? chica.currentSrc : grande;
+    img.alt = b.dataset.alt ?? '';
+    contador.textContent = `${actual + 1} / ${botones.length}`;
+    if (visor.open) ajustar();
+    await img.decode().catch(() => {});
+    if (img.src !== grande) {
+      const esta = actual;
+      const pre = new Image();
+      pre.src = grande;
+      pre
+        .decode()
+        .then(() => {
+          if (actual === esta) img.src = grande;
+        })
+        .catch(() => {});
+    }
+    for (const j of [actual + 1, actual - 1]) new Image().src = botones[indice(j)].dataset.full!;
+  }
+
+  // Estado inicial de la foto para que calce con su miniatura (que es un recorte "cover").
+  function desdeMiniatura(boton: HTMLElement, foto: DOMRect, radio: string): Keyframe[] {
+    const mini = boton.getBoundingClientRect();
+    const radioMini = parseFloat(getComputedStyle(boton).borderTopLeftRadius) || 0;
+    const s = Math.max(mini.width / foto.width, mini.height / foto.height);
+    const dx = mini.left + mini.width / 2 - (foto.left + foto.width / 2);
+    const dy = mini.top + mini.height / 2 - (foto.top + foto.height / 2);
+    const ix = Math.max(0, (foto.width - mini.width / s) / 2);
+    const iy = Math.max(0, (foto.height - mini.height / s) / 2);
+    return [
+      { transform: `translate(${dx}px, ${dy}px) scale(${s})`, clipPath: `inset(${iy}px ${ix}px round ${radioMini / s}px)` },
+      { transform: 'none', clipPath: `inset(0px 0px round ${radio})` },
+    ];
+  }
+
+  const aLaVista = (r: DOMRect) => r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  const fundido = (el: Element, desde: number, hasta: number, ms: number, delay = 0) =>
+    el.animate({ opacity: [desde, hasta] }, { duration: ms, delay, easing: 'ease-out', fill: 'both' });
+  const limpiar = () => {
+    for (const el of [img, fondo, ...controles]) el.getAnimations().forEach((a) => a.cancel());
+    img.style.transform = '';
+    fondo.style.opacity = '';
+  };
+
+  async function abrir(desde: HTMLElement, fotos: HTMLAnchorElement[], i: number) {
+    if (visor.open) return;
+    galeria = desde;
+    botones = fotos;
+    visor.setAttribute('aria-label', galeria.getAttribute('aria-label') ?? 'Fotos');
+    const mio = ++gen;
+    await poner(i);
+    if (mio !== gen) return;
+    visor.showModal();
+    ajustar();
+    if (reducir.matches) return;
+
+    ocupado = true;
+    const radio = getComputedStyle(img).borderTopLeftRadius;
+    const pasos = desdeMiniatura(botones[actual], img.getBoundingClientRect(), radio);
+    fundido(fondo, 0, 1, 400);
+    controles.forEach((c) => fundido(c, 0, 1, 280, 220));
+    await img.animate(pasos, { duration: 560, easing: SUAVE }).finished.catch(() => {});
+    if (mio !== gen) return;
+    limpiar();
+    ocupado = false;
+  }
+
+  async function cerrar(transformActual = '') {
+    if (!visor.open) return;
+    const mio = ++gen;
+    if (reducir.matches) {
+      visor.close();
+      return;
+    }
+    ocupado = true;
+    img.getAnimations().forEach((a) => a.cancel());
+    const opacidadFondo = parseFloat(fondo.style.opacity || '1');
+    img.style.transform = '';
+    fondo.style.opacity = '';
+
+    // En celular la galería es una tira horizontal: la corre para que la miniatura quede a la vista.
+    const boton = botones[actual];
+    if (galeria.scrollWidth > galeria.clientWidth + 1) {
+      const margen = parseFloat(getComputedStyle(galeria).paddingLeft) || 0;
+      galeria.scrollLeft += boton.getBoundingClientRect().left - galeria.getBoundingClientRect().left - margen;
+    }
+
+    const foto = img.getBoundingClientRect();
+    const radio = getComputedStyle(img).borderTopLeftRadius;
+    const inicio = transformActual || 'none';
+    controles.forEach((c) => fundido(c, 1, 0, 160));
+    fundido(fondo, opacidadFondo, 0, 360);
+
+    let anim: Animation;
+    if (aLaVista(boton.getBoundingClientRect())) {
+      const [enMiniatura, abierta] = desdeMiniatura(boton, foto, radio);
+      anim = img.animate([{ transform: inicio, clipPath: abierta.clipPath }, enMiniatura], {
+        duration: 440,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards',
+      });
+    } else {
+      const achicada = inicio === 'none' ? 'scale(0.92)' : `${inicio} scale(0.92)`;
+      anim = img.animate(
+        [
+          { transform: inicio, opacity: 1 },
+          { transform: achicada, opacity: 0 },
+        ],
+        { duration: 260, easing: 'ease-in', fill: 'forwards' },
+      );
+    }
+    await anim.finished.catch(() => {});
+    if (mio !== gen) return;
+    visor.close();
+  }
+
+  async function ir(dir: 1 | -1, desdeX = 0) {
+    if (!visor.open || ocupado) return;
+    if (reducir.matches) {
+      await poner(actual + dir);
+      return;
+    }
+    const mio = gen;
+    ocupado = true;
+    img.style.transform = '';
+    const salida = img.animate(
+      [
+        { transform: `translateX(${desdeX}px)`, opacity: 1 },
+        { transform: `translateX(${desdeX - dir * 90}px)`, opacity: 0 },
+      ],
+      { duration: 180, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+    );
+    await salida.finished.catch(() => {});
+    if (mio !== gen) return;
+    await poner(actual + dir);
+    if (mio !== gen) return;
+    salida.cancel();
+    await img
+      .animate(
+        [
+          { transform: `translateX(${dir * 90}px)`, opacity: 0 },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration: 380, easing: SUAVE },
+      )
+      .finished.catch(() => {});
+    if (mio === gen) ocupado = false;
+  }
+
+  // Gestos táctiles
+  let toque: { id: number; x: number; y: number; dx: number; dy: number; eje: '' | 'x' | 'y' } | null = null;
+  escena.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || ocupado || reducir.matches) return;
+    toque = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, eje: '' };
+  });
+  escena.addEventListener('pointermove', (e) => {
+    if (!toque || e.pointerId !== toque.id) return;
+    toque.dx = e.clientX - toque.x;
+    toque.dy = e.clientY - toque.y;
+    if (!toque.eje && Math.hypot(toque.dx, toque.dy) > 10) {
+      toque.eje = Math.abs(toque.dx) > Math.abs(toque.dy) ? 'x' : 'y';
+    }
+    if (toque.eje === 'x') {
+      img.style.transform = `translateX(${toque.dx}px)`;
+    } else if (toque.eje === 'y') {
+      const dy = Math.max(0, toque.dy);
+      img.style.transform = `translateY(${dy}px) scale(${1 - Math.min(dy / 1500, 0.12)})`;
+      fondo.style.opacity = String(1 - Math.min(dy / 450, 0.7));
+    }
+  });
+  const soltar = (e: PointerEvent) => {
+    if (!toque || e.pointerId !== toque.id) return;
+    const { dx, dy, eje } = toque;
+    toque = null;
+    if (!eje) return;
+    arrastre = true;
+    if (eje === 'x' && Math.abs(dx) > 60) {
+      ir(dx < 0 ? 1 : -1, dx);
+    } else if (eje === 'y' && dy > 110) {
+      cerrar(img.style.transform);
+    } else {
+      const t = img.style.transform || 'none';
+      const op = parseFloat(fondo.style.opacity || '1');
+      img.style.transform = '';
+      fondo.style.opacity = '';
+      img.animate([{ transform: t }, { transform: 'none' }], { duration: 320, easing: SUAVE });
+      fondo.animate({ opacity: [op, 1] }, { duration: 320, easing: 'ease-out' });
+    }
+  };
+  escena.addEventListener('pointerup', soltar);
+  escena.addEventListener('pointercancel', soltar);
+
+  document.querySelectorAll<HTMLElement>('[data-galeria]').forEach((g) => {
+    const fotos = [...g.querySelectorAll<HTMLAnchorElement>('[data-full]')];
+    fotos.forEach((b, i) =>
+      b.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // abrir en pestaña nueva sigue funcionando
+        e.preventDefault();
+        abrir(g, fotos, i);
+      }),
+    );
+  });
+  visor.querySelector('[data-close]')!.addEventListener('click', () => cerrar());
+  visor.querySelector('[data-prev]')!.addEventListener('click', () => ir(-1));
+  visor.querySelector('[data-next]')!.addEventListener('click', () => ir(1));
+  visor.addEventListener('click', (e) => {
+    if (arrastre) {
+      arrastre = false;
+      return;
+    }
+    if (e.target === escena || e.target === fondo || e.target === visor) cerrar();
+  });
+  visor.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    cerrar();
+  });
+  visor.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') ir(-1);
+    if (e.key === 'ArrowRight') ir(1);
+  });
+  visor.addEventListener('close', () => {
+    gen++;
+    limpiar();
+    ocupado = false;
+    botones[actual]?.focus({ preventScroll: true });
+  });
+  window.addEventListener('resize', () => {
+    if (visor.open) ajustar();
+  });
+</script>

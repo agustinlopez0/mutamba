@@ -7,7 +7,7 @@ import Foto from './Foto.astro';
     <div class="capoeira__fila">
       <div class="capoeira__texto" data-reveal>
         <h2 class="section-title">¿Qué es la capoeira?</h2>
-        <p>
+        <p class="capoeira__intro">
           La capoeira es una manifestación cultural afrobrasileña que integra lucha, juego, música, expresión corporal y
           tradición.
         </p>
@@ -38,11 +38,15 @@ import Foto from './Foto.astro';
         />
       </div>
     </div>
+  </div>
+</section>
 
+<section class="section capoeira capoeira--roda" id="la-roda" data-menu-seccion="capoeira">
+  <div class="container">
     <div class="capoeira__fila capoeira__fila--invertida">
       <div class="capoeira__texto" data-reveal>
-        <h3>La roda de capoeira</h3>
-        <p>
+        <h2 class="section-title">La roda de capoeira</h2>
+        <p class="capoeira__intro">
           La roda es el espacio donde se encuentran y se expresan todos los elementos de la capoeira.
         </p>
         <p>
@@ -83,14 +87,16 @@ import Foto from './Foto.astro';
   .capoeira {
     background: var(--paper-2);
   }
+  /* La roda va sobre fondo oscuro para que no se lea como una continuación del bloque de arriba. */
+  .capoeira--roda {
+    background: var(--night);
+    color: #fff;
+  }
   .capoeira__fila {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: clamp(32px, 6vw, 80px);
     align-items: center;
-  }
-  .capoeira__fila + .capoeira__fila {
-    margin-top: clamp(56px, 8vw, 96px);
   }
   .capoeira__fila--invertida .capoeira__media {
     order: -1;
@@ -103,12 +109,17 @@ import Foto from './Foto.astro';
     font-size: 1.0625rem;
     color: var(--ink-2);
   }
-  .capoeira__texto .section-title + p,
-  .capoeira__texto h3 + p {
+  .capoeira__texto .capoeira__intro {
     margin-top: 22px;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--ink);
   }
-  .capoeira__texto h3 {
-    font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  .capoeira--roda .capoeira__texto p {
+    color: rgb(255 255 255 / 0.78);
+  }
+  .capoeira--roda .capoeira__texto .capoeira__intro {
+    color: #fff;
   }
   .capoeira__media :global(.capoeira__img) {
     width: 100%;

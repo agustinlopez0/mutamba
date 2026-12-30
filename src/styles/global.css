@@ -13,8 +13,7 @@
   --night: #121010;
   --wa: #25d366; /* el verde de WhatsApp */
   --wa-hover: #1ebe5d;
-  --wa-letra: #111b21; /* letra sobre el verde: en blanco no se lee bien (como en whatsapp.com) */
-  --wa-texto: #136f37; /* verde para texto sobre fondos claros */
+  --wa-letra: #fff; /* siempre la paleta de WhatsApp: ícono y letra en blanco sobre el verde */
 
   --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
   --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;

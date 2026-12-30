@@ -112,6 +112,7 @@ const destino = (ancla: string) => (enInicio ? ancla : `${inicio}${ancla}`);
     padding: 0;
   }
   .header__nav ul a {
+    position: relative;
     display: block;
     padding-block: 10px;
     text-decoration: none;
@@ -122,6 +123,23 @@ const destino = (ancla: string) => (enInicio ? ancla : `${inicio}${ancla}`);
   .header__nav ul a:hover {
     opacity: 1;
     color: #ff6a5e;
+  }
+  /* la sección que se está viendo (la marca el script de abajo) */
+  .header__nav ul a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 4px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--red);
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease-out);
+  }
+  .header__nav ul a[aria-current] {
+    opacity: 1;
+  }
+  .header__nav ul a[aria-current]::after {
+    transform: none;
   }
   .header__toggle {
     display: none;
@@ -191,6 +209,11 @@ const destino = (ancla: string) => (enInicio ? ancla : `${inicio}${ancla}`);
       font-size: 1.25rem;
       border-bottom: 1px solid rgb(255 255 255 / 0.08);
     }
+    .header__nav ul a::after {
+      inset: auto auto -1px 0;
+      width: 40px;
+      transform-origin: left;
+    }
     .header__cta {
       min-height: 52px;
     }
@@ -249,4 +272,28 @@ const destino = (ancla: string) => (enInicio ? ancla : `${inicio}${ancla}`);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') setOpen(false);
   });
+
+  // Marca en el menú la sección que cruza una línea imaginaria al 40% del alto de la pantalla. Las que no están
+  // en el menú no marcan nada, salvo que digan a cuál pertenecen con data-menu-seccion.
+  const secciones = document.querySelectorAll<HTMLElement>('main > section');
+  const links = [...menu.querySelectorAll<HTMLAnchorElement>('ul a')];
+  if ('IntersectionObserver' in window) {
+    const enLinea = new Set<HTMLElement>();
+    const io = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (e.isIntersecting) enLinea.add(e.target as HTMLElement);
+          else enLinea.delete(e.target as HTMLElement);
+        }
+        const actual = [...enLinea].pop();
+        const id = actual && (actual.dataset.menuSeccion ?? actual.id);
+        for (const l of links) {
+          if (id && l.hash === `#${id}`) l.setAttribute('aria-current', 'true');
+          else l.removeAttribute('aria-current');
+        }
+      },
+      { rootMargin: '-40% 0px -60% 0px' },
+    );
+    secciones.forEach((s) => io.observe(s));
+  }
 </script>

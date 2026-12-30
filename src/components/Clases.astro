@@ -16,26 +16,28 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
               <Foto
                 nombre={c.foto}
                 alt={c.fotoAlt}
-                sizes="(max-width: 720px) 100vw, 440px"
-                widths={[480, 760, 960]}
+                sizes="(max-width: 880px) 100vw, 440px"
+                widths={[480, 760, 960, 1500]}
                 class={`clase__img clase__img--${c.id}`}
               />
             </div>
-            <div class="clase__texto">
+            <div class="clase__titulo">
               <h3>{c.titulo}</h3>
               {'edad' in c && <p class="clase__edad">{c.edad}</p>}
+            </div>
+            <div class="clase__datos">
               <p class="clase__horario">{sinCortes(c.horario)}</p>
               <a class="clase__sede" href={mapsLink(c.sede)} target="_blank" rel="noopener">
                 <Icon name="pin" />
                 {sedes[c.sede].direccion}
               </a>
-              <div class="clase__desc">
-                <p class="clase__bajada">{c.bajada}</p>
-                {c.descripcion.map((parrafo) => (
-                  <p>{parrafo}</p>
-                ))}
-              </div>
-              <a class="clase__wa" href={waLink(c.whatsapp)} target="_blank" rel="noopener">
+            </div>
+            <div class="clase__desc">
+              <p class="clase__bajada">{c.bajada}</p>
+              {c.descripcion.map((parrafo) => (
+                <p>{parrafo}</p>
+              ))}
+              <a class="btn btn--wa clase__wa" href={waLink(c.whatsapp)} target="_blank" rel="noopener">
                 <Icon name="whatsapp" />
                 Consultar por WhatsApp
               </a>
@@ -57,13 +59,34 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
     padding: 0;
     border-top: 2px solid var(--ink);
   }
+  /* compu: a la izquierda la foto con el horario y la dirección; a la derecha el título y la descripción.
+     Repartido así, las dos columnas terminan casi a la misma altura sin recortar más las fotos. */
   .clase {
     display: grid;
-    grid-template-columns: clamp(220px, 39%, 440px) minmax(0, 1fr);
-    gap: clamp(24px, 4.5vw, 64px);
+    grid-template:
+      'foto titulo' auto
+      'foto desc' auto
+      'datos desc' 1fr
+      / clamp(320px, 39%, 440px) minmax(0, 1fr);
+    column-gap: clamp(32px, 4.5vw, 64px);
     align-items: start;
     padding-block: clamp(28px, 4vw, 44px);
     border-bottom: 1px solid var(--line);
+  }
+  .clase__foto {
+    grid-area: foto;
+  }
+  .clase__titulo {
+    grid-area: titulo;
+  }
+  .clase__datos {
+    grid-area: datos;
+    margin-top: 18px;
+  }
+  .clase__desc {
+    grid-area: desc;
+    margin-top: 16px;
+    max-width: 56ch;
   }
   .clase__foto :global(picture) {
     display: block;
@@ -75,11 +98,10 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
     border-radius: var(--radius-lg);
   }
 
-  .clase__texto h3 {
+  .clase__titulo h3 {
     font-size: clamp(2.1rem, 3.6vw, 2.9rem);
   }
   .clase__horario {
-    margin-top: 12px;
     font-size: 1.15rem;
     font-weight: 700;
     line-height: 1.4;
@@ -87,9 +109,6 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
   .clase__edad {
     margin-top: 10px;
     color: var(--ink-2);
-  }
-  .clase__edad + .clase__horario {
-    margin-top: 2px;
   }
   .clase__sede {
     display: inline-flex;
@@ -106,53 +125,51 @@ import { clases, sedes, sinCortes, waLink, mapsLink } from '../data/site';
     color: var(--red);
   }
   /* área de toque más alta en el celular, sin cambiar el diseño */
-  .clase__sede,
-  .clase__wa {
+  .clase__sede {
     position: relative;
   }
-  .clase__sede::before,
-  .clase__wa::before {
+  .clase__sede::before {
     content: '';
     position: absolute;
     inset: -9px -4px;
   }
-  .clase__desc {
-    margin-top: 16px;
-    max-width: 56ch;
+  .clase__desc p {
     color: var(--ink-2);
   }
   .clase__desc p + p {
     margin-top: 10px;
   }
-  .clase__bajada {
+  .clase__desc .clase__bajada {
     font-weight: 600;
     color: var(--ink);
   }
   .clase__wa {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 18px;
-    font-weight: 700;
-    color: var(--wa-texto);
-    text-decoration: none;
-  }
-  .clase__wa:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .clase__wa :global(svg) {
-    width: 20px;
-    height: 20px;
+    margin-top: 22px;
   }
 
-  @media (max-width: 720px) {
+  /* celular y tablet: todo en una columna, con el horario justo debajo del título */
+  @media (max-width: 880px) {
     .clase {
-      grid-template-columns: 1fr;
-      gap: 20px;
+      grid-template: 'foto' auto 'titulo' auto 'datos' auto 'desc' auto / minmax(0, 1fr);
+    }
+    .clase__titulo {
+      margin-top: 20px;
+    }
+    .clase__datos {
+      margin-top: 10px;
     }
     .clase__foto :global(.clase__img) {
       aspect-ratio: 3 / 2;
+    }
+  }
+  @media (min-width: 600px) and (max-width: 880px) {
+    .clase__foto :global(.clase__img) {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  @media (max-width: 480px) {
+    .clase__wa {
+      display: flex;
     }
   }
 </style>

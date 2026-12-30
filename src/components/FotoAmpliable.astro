@@ -1,0 +1,67 @@
+---
+// Una foto que se abre en grande en el visor (Visor.astro). Va adentro de un contenedor con `data-galeria`, que
+// agrupa las que se pasan una atrás de otra. Toma el tamaño y las esquinas del elemento que la contiene, y
+// `--pos` corre el recorte (object-position).
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Foto from './Foto.astro';
+
+interface Props {
+  nombre: string;
+  alt: string;
+  sizes: string;
+  widths?: number[];
+}
+
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../assets/fotos/*.jpg', { eager: true });
+const { nombre, alt, sizes, widths } = Astro.props;
+
+const mod = fotos[`../assets/fotos/${nombre}.jpg`];
+if (!mod) throw new Error(`Foto no encontrada: ${nombre}`);
+const src = mod.default;
+// Versión grande para el visor, con sus medidas (el visor reserva el tamaño final de entrada).
+const w = Math.min(1800, src.width);
+const h = Math.round((src.height * w) / src.width);
+const grande = await getImage({ src, width: w, format: 'webp', quality: 78 });
+---
+
+<a
+  class="ampliable"
+  href={grande.src}
+  data-full={grande.src}
+  data-w={w}
+  data-h={h}
+  data-alt={alt}
+  aria-label={`Ampliar foto: ${alt}`}
+>
+  <Foto nombre={nombre} alt={alt} sizes={sizes} widths={widths} class="ampliable__img" />
+</a>
+
+<style>
+  .ampliable {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .ampliable :global(picture),
+  .ampliable :global(.ampliable__img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ampliable :global(.ampliable__img) {
+    object-fit: cover;
+    object-position: var(--pos, 50% 50%);
+    transition:
+      transform 0.7s var(--ease-out),
+      filter 0.4s ease;
+  }
+  .ampliable:hover :global(.ampliable__img),
+  .ampliable:focus-visible :global(.ampliable__img) {
+    transform: scale(1.05);
+    filter: brightness(1.08);
+  }
+</style>
